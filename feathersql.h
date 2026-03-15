@@ -58,11 +58,9 @@
     } while (0)
 
 
-void feather_repl(void);
-void feather_run(const char* filepath);
-void feather_usage(void);
-
-#ifdef FEATHER_IMPLEMENTATION
+void repl(void);
+void run_file(const char* filepath);
+void usage(void);
 
 typedef struct {
     char* items;
@@ -75,6 +73,9 @@ typedef struct {
     size_t count;
     size_t capacity;
 } Commands;
+
+typedef struct {
+} AST;
 
 static bool ESCAPABLE[128] = {
     ['a'] = true,
@@ -122,86 +123,120 @@ static void SV_append_char(StringView *sv, char c) {
     da_append(sv, c);
 }
 
-
-void feather_repl(void) {
-    bool should_quit = false;
-    while (!should_quit) {
-        printf("> ");
-        bool finish_command = false;
-        bool in_string = false;
-        bool should_run_commands = false;
-        Commands commands = {0};
-        StringView command = {0};
-        while (!should_run_commands) {
-            unsigned int c = fgetc(stdin);
-            char to_append = '\0';
-            char string_char = '\0';
-            switch (c) {
-                case ' ':  /* fallthrough */
-                case '\t': /* fallthrough */
-                case '\n': /* fallthrough */
-                case '\v': /* fallthrough */
-                case '\f': /* fallthrough */
-                case '\r':
-                    if (!in_string && c == '\n' && finish_command) {
-                        should_run_commands = true;
-                        ungetc(c, stdin);
-                        break;
-                    }
-                    goto L_append_char;
-                case ';':
-                    if (in_string)
-                        goto L_append_char;
-                    finish_command = true;
-                    push_command(&commands, &command);
-                    clear_command(&command);
-                    break;
-                case '\\':
-                    {
-                        char cc = fgetc(stdin);
-                        if (cc < 128 && ESCAPABLE[cc]) {
-                            SV_append_char(&command, '\\');
-                            c = cc;
-                        } else {
-                            ungetc(cc, stdin);
-                        }
-                        goto L_append_char;
-                    }
-                case '"': /* fallthrough */
-                case '\'':
-                    if (in_string && c == string_char) {
-                        in_string = false;
-                    } else {
-                        string_char = c;
-                        in_string = true;
-                    }
-                    goto L_append_char;
-                default:
-/* LABEL */     L_append_char:
-                    finish_command = false;
-                    to_append = (char)c;
-                    break;
-            }
-            if (to_append) {
-                SV_append_char(&command, to_append);
-            }
-            if (should_run_commands) break;
-        }
-        clear_stdin();
-        should_quit = run_commands(&commands);
+static void SV_append_string_view(StringView *a, StringView *b) {
+    da_foreach(b, char, c) {
+        da_append(a, *c);
     }
 }
 
-void feather_run(const char* filepath) {
+static void handle_input(Commands *commands, unsigned int *error) {
+    bool finish_command = false;
+    bool in_string = false;
+    bool should_run_commands = false;
+    StringView command = {0};
+    while (!should_run_commands) {
+        unsigned int c = fgetc(stdin);
+        char to_append = '\0';
+        char string_char = '\0';
+        switch (c) {
+            case ' ':  /* fallthrough */
+            case '\t': /* fallthrough */
+            case '\n': /* fallthrough */
+            case '\v': /* fallthrough */
+            case '\f': /* fallthrough */
+            case '\r':
+                if (!in_string && c == '\n' && finish_command) {
+                    should_run_commands = true;
+                    ungetc(c, stdin);
+                    break;
+                }
+                goto L_append_char;
+            case ';':
+                if (in_string)
+                    goto L_append_char;
+                finish_command = true;
+                push_command(commands, &command);
+                clear_command(&command);
+                break;
+            case '\\':
+                {
+                    unsigned int cc = fgetc(stdin);
+                    if (cc < 128 && ESCAPABLE[cc]) {
+                        SV_append_char(&command, '\\');
+                        c = cc;
+                    } else {
+                        ungetc(cc, stdin);
+                    }
+                    goto L_append_char;
+                }
+            case '"': /* fallthrough */
+            case '\'':
+                if (in_string && c == string_char) {
+                    in_string = false;
+                } else {
+                    string_char = c;
+                    in_string = true;
+                }
+                goto L_append_char;
+            default:
+/* LABEL */     L_append_char:
+                finish_command = false;
+                to_append = (char)c;
+                break;
+        }
+        if (to_append) {
+            SV_append_char(&command, to_append);
+        }
+        if (should_run_commands) break;
+    }
+    clear_stdin();
+    return;
+}
+
+static AST tokenize(Commands *commands, unsigned int *error) {
+    UNUSED(commands);
+    UNUSED(error);
+    TODO(__func__);
+    AST ast = {};
+    return ast;
+}
+
+static bool run_ast(AST *ast, unsigned int *error) {
+    UNUSED(ast);
+    UNUSED(error);
+    TODO(__func__);
+    return false;
+}
+
+void repl(void) {
+    bool should_quit = false;
+    while (!should_quit) {
+        printf("> ");
+        unsigned int error;
+        Commands commands;
+        handle_input(&commands, &error);
+        if (error) {
+            TODO("handle_input error");
+        }
+        AST ast = tokenize(&commands, &error);
+        if (error) {
+            TODO("tokenize error");
+        }
+        should_quit = run_ast(&ast, &error);
+        if (error) {
+            TODO("run_ast error");
+        }
+    }
+}
+
+void run_file(const char* filepath) {
     UNUSED(filepath);
     TODO(__func__);
 }
 
-void feather_usage(void) {
+void usage(void) {
     fprintf(stderr, "Usage: feathersql [filename]\n");
 }
 
-
-#endif // FEATHER_IMPLEMENTATION
 
 #endif // FEATHERSQL_H
