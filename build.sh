@@ -2,5 +2,7 @@
 
 set -xe;
 
-cc main.c \
+cc  main.c \
+    scanner.c \
+    -ggdb \
     -o feathersql
