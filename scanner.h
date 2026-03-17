@@ -19,6 +19,7 @@ typedef enum {
 	// Keywords.
     TOKEN_AND, TOKEN_FALSE, TOKEN_FROM, TOKEN_NULL,
     TOKEN_OR, TOKEN_SELECT, TOKEN_TRUE,
+    // Special tokens.
 	TOKEN_ERROR, TOKEN_EOF
 } TokenType;
 
