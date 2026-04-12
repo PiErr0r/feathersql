@@ -5,7 +5,6 @@
 ### [DOC] Documentation
 
 - everything should be documented, currently there is none
-- add a tool to read source files and extract typed and function declarations
 
 ### [VM] Virtual machine
 
@@ -20,3 +19,9 @@ Statements cannot be run in situ so we have to create a VM to resolve it
 - logger (to display statement results)
 
 ### [BUG] Bugfixes
+
+### [TOOL] Tools
+
+- add a tool to read source files and extract typed and function declarations
+- better build system
+- tool for task database
