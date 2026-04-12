@@ -6,5 +6,6 @@ cc  main.c \
     scanner.c \
     engine.c \
     memory.c \
+    logger.c \
     -ggdb \
     -o feathersql

@@ -83,6 +83,9 @@ static TokenType check_keyword(size_t start, size_t length, const char *rest, To
 static TokenType identifier_type() {
     switch (scanner.start[0]) {
         case 'a': return check_keyword(1, 2, "nd", TOKEN_AND);
+        case 'b': return check_keyword(1, 6, "oolean", TOKEN_F_BOOL);
+        case 'c': return check_keyword(1, 5, "reate", TOKEN_CREATE);
+        case 'd': return check_keyword(1, 7, "atabase", TOKEN_DATABASE);
         case 'f':
             if (scanner.current - scanner.start > 1) {
                 switch (scanner.start[1]) {
@@ -91,10 +94,26 @@ static TokenType identifier_type() {
                 }
             }
             break;
-        case 'n': return check_keyword(1, 3, "ull",   TOKEN_NULL);
+        case 'i': return check_keyword(1, 2, "nt", TOKEN_F_INT);
+        case 'n':
+            if (scanner.current - scanner.start > 1) {
+                switch (scanner.start[1]) {
+                    case 'u': return check_keyword(2, 2, "ll",   TOKEN_NULL);
+                    case 'o': return check_keyword(2, 6, "t_null", TOKEN_C_NOT_NULL);
+                }
+            }
+            return check_keyword(1, 3, "ull",   TOKEN_NULL);
         case 'o': return check_keyword(1, 1, "r",     TOKEN_OR);
+        case 'p': return check_keyword(1, 10, "rimary_key", TOKEN_C_PKEY);
         case 's': return check_keyword(1, 5, "elect", TOKEN_SELECT);
-        case 't': return check_keyword(1, 3, "rue",   TOKEN_TRUE);
+        case 't':
+            if (scanner.current - scanner.start > 1) {
+                switch (scanner.start[1]) {
+                    case 'r': return check_keyword(2, 2, "ue", TOKEN_TRUE);
+                    case 'a': return check_keyword(2, 3, "ble", TOKEN_TABLE);
+                }
+            }
+        case 'v': return check_keyword(1, 6, "archar", TOKEN_F_VARCHAR);
     }
 
     return TOKEN_IDENTIFIER;
