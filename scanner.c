@@ -10,41 +10,49 @@ typedef struct {
 
 static Scanner scanner;
 
-void init_scanner(const char* source) {
+void init_scanner(const char* source)
+{
     scanner.start = source;
     scanner.current = source;
     scanner.line = 1;
 }
 
-static bool is_digit(char c) {
+static bool is_digit(char c)
+{
     return '0' <= c && c <= '9';
 }
 
-static bool is_alpha(char c) {
+static bool is_alpha(char c)
+{
     return c == '_'
         || 'a' <= c && c <= 'z'
         || 'A' <= c && c <= 'Z';
 }
 
-static char advance() {
+static char advance()
+{
     ++scanner.current;
     return scanner.current[-1];
 }
 
-static bool is_at_end() {
+static bool is_at_end()
+{
     return scanner.current[-1] == '\0';
 }
 
-static char peek() {
+static char peek()
+{
     return *scanner.current;
 }
 
-static char peekNext() {
+static char peekNext()
+{
     if (is_at_end()) return '\0';
     return scanner.current[1];
 }
 
-static bool match(char expected) {
+static bool match(char expected)
+{
     if (!is_at_end() && peek() == expected) {
         advance();
         return true;
@@ -53,7 +61,8 @@ static bool match(char expected) {
     }
 }
 
-static Token make_token(TokenType type) {
+static Token make_token(TokenType type)
+{
     Token token = {
         .type = type,
         .start = scanner.start,
@@ -63,7 +72,8 @@ static Token make_token(TokenType type) {
     return token;
 }
 
-static Token error_token(const char* message) {
+static Token error_token(const char* message)
+{
     Token token = {
         .type = TOKEN_ERROR,
         .start = message,
@@ -73,14 +83,16 @@ static Token error_token(const char* message) {
     return token;
 }
 
-static TokenType check_keyword(size_t start, size_t length, const char *rest, TokenType type) {
+static TokenType check_keyword(size_t start, size_t length, const char *rest, TokenType type)
+{
     if (start + length == scanner.current - scanner.start && memcmp(scanner.start + start, rest, length) == 0) {
         return type;
     }
     return TOKEN_IDENTIFIER;
 }
 
-static TokenType identifier_type() {
+static TokenType identifier_type()
+{
     switch (scanner.start[0]) {
         case 'a': return check_keyword(1, 2, "nd", TOKEN_AND);
         case 'b': return check_keyword(1, 6, "oolean", TOKEN_F_BOOL);
@@ -119,21 +131,24 @@ static TokenType identifier_type() {
     return TOKEN_IDENTIFIER;
 }
 
-static Token identifier() {
+static Token identifier()
+{
     while (is_digit(peek()) || is_alpha(peek())) {
         advance();
     }
     return make_token(identifier_type());
 }
 
-static Token number() {
+static Token number()
+{
     while (is_digit(peek())) {
         advance();
     }
     return make_token(TOKEN_INTEGER);
 }
 
-static Token string(char apostrophe) {
+static Token string(char apostrophe)
+{
     while (!is_at_end() && peek() != apostrophe) {
         char c = advance();
         if (c == '\n') {
@@ -149,7 +164,8 @@ static Token string(char apostrophe) {
     return make_token(TOKEN_STRING);
 }
 
-static void skip_whitespace() {
+static void skip_whitespace()
+{
     while (true) {
         char c = peek();
         switch (c) {
@@ -176,7 +192,8 @@ static void skip_whitespace() {
     }
 }
 
-Token scan_token() {
+Token scan_token()
+{
     skip_whitespace();
     scanner.start = scanner.current;
 

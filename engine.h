@@ -4,6 +4,6 @@
 #include <stdbool.h>
 
 void init_connection(const char *conn);
-bool run(const char *source);
+void run(const char *source);
 
 #endif // FEATHERSQL_ENGINE_H

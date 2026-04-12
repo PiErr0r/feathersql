@@ -5,17 +5,20 @@
 
 #define CMD_MAX_SIZE (1024 + 1)
 
-void usage(void) {
+void usage(void)
+{
     fprintf(stderr, "Usage: feathersql [filename]\n");
 }
 
-void handle_input(char *command) {
+void handle_input(char *command)
+{
     if (fgets(command, CMD_MAX_SIZE, stdin) == NULL) {
         printf("Error while handling input");
     }
 }
 
-void repl(const char *db_file) {
+void repl(const char *db_file)
+{
     if (db_file != NULL) {
         init_connection(db_file);
     }
@@ -30,13 +33,15 @@ void repl(const char *db_file) {
     }
 }
 
-void run_file(const char* db_file, const char *sql_file) {
+void run_file(const char* db_file, const char *sql_file)
+{
     UNUSED(db_file);
     UNUSED(sql_file);
     TODO(__func__);
 }
 
-int main(int argc, const char **argv) {
+int main(int argc, const char **argv)
+{
     if (argc == 1) {
         repl(NULL);
     } else if (argc == 2) {

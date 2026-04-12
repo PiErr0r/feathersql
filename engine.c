@@ -86,7 +86,8 @@ typedef struct {
 
 DBContext context = { .name = "", .tables = {0} };
 
-bool context_empty() {
+bool context_empty()
+{
     return context.name[0] == '\0';
 }
 
@@ -99,7 +100,8 @@ static Command commands[] = {
     { .name = "_" },
 };
 
-Command *find_command(const char *name, size_t length) {
+Command *find_command(const char *name, size_t length)
+{
     for (size_t i = 0;; ++i) {
         if (commands[i].name[0] == '_') {
             return NULL;
@@ -112,10 +114,12 @@ Command *find_command(const char *name, size_t length) {
 
 
 
-void init_connection(const char *conn) {
+void init_connection(const char *conn)
+{
 }
 
-static void error_at(Token *token, const char *message) {
+static void error_at(Token *token, const char *message)
+{
     if (parser.panic) return;
     parser.panic = true;
 
@@ -132,7 +136,8 @@ static void error_at(Token *token, const char *message) {
     parser.had_error = true;
 }
 
-static void error_at_current(const char *message) {
+static void error_at_current(const char *message)
+{
     error_at(&parser.current, message);
 }
 
@@ -145,11 +150,13 @@ static void runtime_error(const char *fmt, ...)
     fputs("\n", stderr);
 }
 
-void help_all() {
+void help_all()
+{
     printf("Help all\n");
 }
 
-void help(size_t argc) {
+void help(size_t argc)
+{
     if (argc == 0) {
         help_all();
         return;
@@ -170,7 +177,8 @@ void help(size_t argc) {
     }
 }
 
-void list_tables(size_t argc) {
+void list_tables(size_t argc)
+{
     if (argc != 0) {
         help_all();
         return;
@@ -186,7 +194,8 @@ void list_tables(size_t argc) {
 }
 
 
-static void advance() {
+static void advance()
+{
     parser.previous = parser.current;
 
     while (true) {
@@ -198,17 +207,20 @@ static void advance() {
     }
 }
 
-static bool check(TokenType type) {
+static bool check(TokenType type)
+{
     return parser.current.type == type;
 }
 
-static bool match(TokenType type) {
+static bool match(TokenType type)
+{
     if (!check(type)) return false;
     advance();
     return true;
 }
 
-static void consume(TokenType type, const char *message) {
+static void consume(TokenType type, const char *message)
+{
     if (check(type)) {
         advance();
         return;
@@ -216,7 +228,8 @@ static void consume(TokenType type, const char *message) {
     error_at_current(message);
 }
 
-static Value token_to_value(Token token, ValueType type) {
+static Value token_to_value(Token token, ValueType type)
+{
     Value value = { .type = type };
     switch (type) {
         case BOOL: break;
@@ -231,7 +244,8 @@ static Value token_to_value(Token token, ValueType type) {
     return value;
 }
 
-static void push_argument(ValueType type) {
+static void push_argument(ValueType type)
+{
     advance();
     Value value = token_to_value(parser.previous, type);
     if (!push(value)) {
@@ -240,7 +254,8 @@ static void push_argument(ValueType type) {
     }
 }
 
-static void command() {
+static void command()
+{
     advance();
     Command *cmd = find_command(parser.previous.start, parser.previous.length);
     if (cmd == NULL) {
@@ -278,7 +293,8 @@ static void command() {
     cmd->f(arg_cnt);
 }
 
-static void create_database(const char *db_name, size_t length) {
+static void create_database(const char *db_name, size_t length)
+{
     if (context_empty()) {
         context.name = strndup(db_name, length);
     } else if (strncmp(context.name, db_name, length) == 0) {
@@ -291,12 +307,14 @@ static void create_database(const char *db_name, size_t length) {
     }
 }
 
-static void stmt_create_database() {
+static void stmt_create_database()
+{
    advance();
    create_database(parser.previous.start, parser.previous.length);
 }
 
-static void create_table(const char *table_name, size_t length, Fields fields) {
+static void create_table(const char *table_name, size_t length, Fields fields)
+{
     if (context_empty()) {
        runtime_error("Cannot create table in empty database");
        return;
@@ -310,7 +328,8 @@ static void create_table(const char *table_name, size_t length, Fields fields) {
     da_append(&context.tables, table);
 }
 
-static size_t consume_field(Fields *fields, size_t offset) {
+static size_t consume_field(Fields *fields, size_t offset)
+{
     Field field = {0};
     advance();
     field.name = strndup(parser.previous.start, parser.previous.length);
@@ -348,7 +367,8 @@ f_end:
     return field_size;
 }
 
-static void stmt_create_table() {
+static void stmt_create_table()
+{
     advance();
     consume(TOKEN_LEFT_PAREN, "Expected '(' when creating table");
     Fields fields = {0};
@@ -370,7 +390,8 @@ static void stmt_create_table() {
     create_table(parser.previous.start, parser.previous.length, fields);
 }
 
-static void stmt_create() {
+static void stmt_create()
+{
     advance();
     switch (parser.previous.type) {
         case TOKEN_DATABASE:
@@ -386,7 +407,8 @@ static void stmt_create() {
     consume(TOKEN_EOF, "TODO");
 }
 
-static void statement() {
+static void statement()
+{
     switch (parser.previous.type) {
         case TOKEN_CREATE:
             stmt_create();
@@ -398,7 +420,8 @@ static void statement() {
     }
 }
 
-static void resolve() {
+static void resolve()
+{
     if (parser.previous.type == TOKEN_DOT) {
         command();
     } else {
@@ -406,7 +429,8 @@ static void resolve() {
     }
 }
 
-void run(const char *source) {
+void run(const char *source)
+{
     init_scanner(source);
     init_connection(NULL);
 
