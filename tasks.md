@@ -14,9 +14,10 @@ Statements cannot be run in situ so we have to create a VM to resolve it
 
 ### [FUN] Functionalities
 
-- arena memory management
-- separate DDL and DML statements
-- logger (to display statement results)
+- FUN-1: arena memory management
+- FUN-2: separate DDL and DML statements
+- FUN-3: logger (to display statement results)
+- FUN-4: input handler for arrow keys and multiline commands
 
 ### [BUG] Bugfixes
 
