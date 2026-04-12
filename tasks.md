@@ -25,3 +25,9 @@ Statements cannot be run in situ so we have to create a VM to resolve it
 - add a tool to read source files and extract typed and function declarations
 - better build system
 - tool for task database
+
+### [TEST] Tests
+
+- add tests
+    - coverage, unit, integration
+    - linting
