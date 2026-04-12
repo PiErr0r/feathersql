@@ -169,8 +169,7 @@ void help(size_t argc)
 
     Command *cmd = find_command(AS_STR(&search).value, AS_STR(&search).length);
     if (cmd == NULL) {
-        const char *value = strndup(AS_STR(&search).value, AS_STR(&search).length);
-        runtime_error("Unrecognized function `%s`", value);
+        runtime_error("Unrecognized function `%.*s`", AS_STR(&search).length, AS_STR(&search).value);
         return;
     } else {
         printf("HELP: %s\n", cmd->help);
@@ -259,8 +258,7 @@ static void command()
     advance();
     Command *cmd = find_command(parser.previous.start, parser.previous.length);
     if (cmd == NULL) {
-        const char *value = strndup(parser.previous.start, parser.previous.length);
-        runtime_error("Unrecognized command: %s", value);
+        runtime_error("Unrecognized command: %.*s", parser.previous.length, parser.previous.start);
         return;
     }
 
@@ -298,8 +296,7 @@ static void create_database(const char *db_name, size_t length)
     if (context_empty()) {
         context.name = strndup(db_name, length);
     } else if (strncmp(context.name, db_name, length) == 0) {
-        const char *name = strndup(db_name, length);
-        runtime_error("Database `%s` already exists", name);
+        runtime_error("Database `%s` already exists", length, db_name);
         return;
     } else {
         runtime_error("Database already open");
